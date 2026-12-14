@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <conio.h>
+#include <ctype.h>
 #include <stdlib.h>
 
 // 1 - 5
@@ -29,14 +30,20 @@ void deleteSched();
 void empAvailChecker();
 void schedConflictDetector();
 void monthlyWorkTracker();
+void shiftCoverChecker();
 
 //Extra
-int convertTimeFormat();
+int convertTimeFormat(char time[], int *start, int *end);
+void toLowerCase(char *text);
 
 char empFile[] = "../res/employees.txt";
 char tempFile[] = "../res/temp.txt";
 char schedFile[] = "../res/schedules.txt";
 char workloadFile[] = "../res/workload.txt";
+
+int reqMorningEmp = 3;
+int reqNoonEmp = 5;
+int reqEveEmp = 2;
 
 int main(){
 
@@ -123,8 +130,12 @@ int main(){
                 break;
             case 13:
                 monthlyWorkTracker();
+                break;
+            case 14:
+                shiftCoverChecker();
+                break;
             case 17:
-                printf("Closing the system...");
+                printf("Closing the system...\n");
                 break;
             default:
                 printf("Invalid Choice! Try again!");      
@@ -134,6 +145,8 @@ int main(){
     } while (menuChoice != 17);
 
 }
+
+// Need more employee information
 
 void addEmployee(){
 
@@ -952,6 +965,127 @@ void monthlyWorkTracker(){
 
 }
 
+void shiftCoverChecker(){
+
+    int morningEmp = 0;
+    int noonEmp = 0;
+    int eveEmp = 0;
+    int start, end;
+    char day[15];
+    char targetDay[15];
+    char time[30];
+    char line[50];
+
+    printf("\n========== SHIFT COVERAGE CHECKER ===========");
+    printf("\n\n");
+
+    printf("Select Day: ");
+    scanf("%s", targetDay);
+    toLowerCase(targetDay);
+
+    FILE *schedRead = fopen(schedFile, "r");
+
+    while(fgets(line, sizeof(line), schedRead) != NULL){
+
+        sscanf(line, "%*d, %*d, %15[^,], %29[^\n]", &day, &time);
+
+        toLowerCase(day);
+        if(strcmp(day, targetDay) == 0){
+
+            convertTimeFormat(time, &start, &end);
+
+            //printf("Start: %d, End: %d", start, end);
+
+            if(start < 720 && end > 480){
+
+                morningEmp++;
+
+            }
+            if (start < 1080 && end > 720){
+
+                noonEmp++;
+
+            } 
+            if (start < 1380 && end > 1080){
+
+                eveEmp++;
+
+            }
+
+        }
+
+    }
+
+    fclose(schedRead);
+
+    printf("Morning Shift (8:00 - 12:00):\n");
+    printf("Required Employees: %d\n", reqMorningEmp);
+    printf("Assigned Employees: %d\n", morningEmp);
+    printf("Status: ");
+
+    if(morningEmp < reqMorningEmp){
+
+        printf("Understaffed");
+
+    } else if (morningEmp == reqMorningEmp){
+
+        printf("Fully Staffed");
+
+    } else {
+
+        printf("Overstaffed");
+
+    }
+
+    printf("\n\n");
+
+    printf("Afternoon Shift (12:00 - 18:00):\n");
+    printf("Required Employees: %d\n", reqNoonEmp);
+    printf("Assigned Employees: %d\n", noonEmp);
+    printf("Status: ");
+
+    if(noonEmp < reqNoonEmp){
+
+        printf("Understaffed");
+
+    } else if (noonEmp == reqNoonEmp){
+
+        printf("Fully Staffed");
+
+    } else {
+
+        printf("Overstaffed");
+
+    }
+
+    printf("\n\n");
+
+    printf("Evening Shift (18:00 - 23:00):\n");
+    printf("Required Employees: %d\n", reqEveEmp);
+    printf("Assigned Employees: %d\n", eveEmp);
+    printf("Status: ");
+
+    if(eveEmp < reqEveEmp){
+
+        printf("Understaffed");
+
+    } else if (eveEmp == reqEveEmp){
+
+        printf("Fully Staffed");
+
+    } else {
+
+        printf("Overstaffed");
+
+    }
+
+    printf("\n\n");
+
+    printf("Press any key to continue...\n");
+    _getch();
+
+}
+
 int convertTimeFormat(char time[], int *start, int *end){
 
     int startHour, startMin;
@@ -970,5 +1104,15 @@ int convertTimeFormat(char time[], int *start, int *end){
     *end = endHour * 60 + endMin;
 
     return 1;
+
+}
+
+void toLowerCase(char *text){
+
+    for(int i = 0; text[i] != '\0'; i++){
+
+        text[i] = tolower((unsigned char) text[i]);
+
+    }
 
 }
