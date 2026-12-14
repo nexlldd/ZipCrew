@@ -28,6 +28,7 @@ void deleteSched();
 //11 - 14
 void empAvailChecker();
 void schedConflictDetector();
+void monthlyWorkTracker();
 
 //Extra
 int convertTimeFormat();
@@ -35,6 +36,7 @@ int convertTimeFormat();
 char empFile[] = "../res/employees.txt";
 char tempFile[] = "../res/temp.txt";
 char schedFile[] = "../res/schedules.txt";
+char workloadFile[] = "../res/workload.txt";
 
 int main(){
 
@@ -119,6 +121,8 @@ int main(){
             case 12:
                 schedConflictDetector();
                 break;
+            case 13:
+                monthlyWorkTracker();
             case 17:
                 printf("Closing the system...");
                 break;
@@ -856,6 +860,92 @@ void schedConflictDetector(){
     }
 
     fclose(schedRead);
+
+    printf("Press any key to continue...\n");
+    _getch();
+
+}
+
+void monthlyWorkTracker(){
+
+    int empID;
+    int targetID;
+    int schedID;
+    int year, month, day;
+    int yearChoice;
+    int start, end;
+    int totalMin = 0;
+    int empFound = 0;
+    int monthChoice;
+    char date[15];
+    char time[30];
+    char name[50];
+    char line[50];
+
+    printf("========== MONTHLY WORKLOAD TRACKER ==========");
+    printf("\n\n");
+
+    printf("Enter Employee ID: ");
+    scanf("%d", &targetID);
+
+    FILE *employeeRead = fopen(empFile, "r");
+
+    while(fgets(line, sizeof(line), employeeRead) != NULL){
+
+        sscanf(line, "%d, %49[^\n]", &empID, &name);
+
+        if(targetID == empID){
+
+            empFound = 1;
+
+            printf("\nEmployee: %s\n\n", name);
+            break;
+
+        }
+
+    }
+
+    fclose(employeeRead);
+
+    if(empFound == 0){
+
+        printf("\nEmployee Not Found!\n\n");
+        printf("Press any key to continue...\n");
+         _getch();
+        return;
+
+    }
+
+    printf("Enter Month (e.g. 12): ");
+    scanf("%d", &monthChoice);
+
+    printf("Enter Year (e.g. 2026): ");
+    scanf("%d", &yearChoice);
+
+    printf("\nEmployee Workload\n\n");
+    printf("Employee ID    Name          Total Hours\n");
+
+    FILE *workloadRead = fopen(workloadFile, "r");
+
+    while(fgets(line, sizeof(line), workloadRead) !=  NULL){
+
+        sscanf(line, "%d, %d, %14[^,], %29[^\n]", &empID, &schedID, &date, &time);
+
+        sscanf(date, "%d-%d-%d", &year, &month, &day);
+
+        if(empID == targetID && year == yearChoice && month == monthChoice){
+
+            convertTimeFormat(time, &start, &end);
+
+            totalMin += end - start;
+
+        }
+
+    }
+
+    fclose(workloadRead);
+
+    printf("%-15d %-20s %-12d\n", empID, name, totalMin / 60);
 
     printf("Press any key to continue...\n");
     _getch();
