@@ -7,19 +7,28 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <conio.h>
 #include <stdlib.h>
 
+// 1 - 5
 void addEmployee();
 void viewEmployee();
 void searchEmployee();
 void updateEmployee();
 void deleteEmployee();
 
+//6 - 10
 void assignSchedule();
 void viewSchedule();
 void viewEmpSched();
 void updateSched();
 void deleteSched();
+
+//11 - 14
+void empAvailChecker();
+
+//Extra
+int convertTimeFormat();
 
 char empFile[] = "../res/employees.txt";
 char tempFile[] = "../res/temp.txt";
@@ -102,6 +111,9 @@ int main(){
             case 10:
                 deleteSched();
                 break;
+            case 11:
+                empAvailChecker();
+                break;
             case 17:
                 printf("Closing the system...");
                 break;
@@ -163,7 +175,7 @@ void viewEmployee(){
 
     if(employeeRead == NULL){
 
-        printf("No Employees Found!");
+        printf("\nNo Employees Found!\n\n");
         return;
 
     }
@@ -176,9 +188,10 @@ void viewEmployee(){
     }
 
     fclose(employeeRead);
-}
 
-//TODO: Make a "Not Found" warning on the search and delete features
+    printf("Press any key to continue...\n");
+    _getch();
+}
 
 void searchEmployee(){
 
@@ -199,19 +212,22 @@ void searchEmployee(){
 
         sscanf(line, "%d, %49[^,], %49[^\n]", &empID, &lastName, &firstName);
 
-        int result = strcmp(lastName, targetLastName);
-
-        if(result == 0){
+        if(strcmp(lastName, targetLastName) == 0){
 
             printf("ID:\tName:\n");
-            printf("%d\t%s, %s\n", empID, lastName, firstName);
+            printf("%d\t%s, %s\n\n", empID, lastName, firstName);
+
+            printf("Press any key to continue...\n");
+            _getch();
             return;
 
         }
 
     }
 
-    printf("Employee Not Found!");
+    printf("\nEmployee Not Found!\n\n");
+    printf("Press any key to continue...\n");
+    _getch();
     
     fclose(employeeRead);
 
@@ -222,6 +238,7 @@ void updateEmployee(){
     int empID;
     int targetID;
     int choice;
+    int found = 0;
     char firstName[50];
     char lastName[50];
     char line[50];
@@ -237,6 +254,8 @@ void updateEmployee(){
         sscanf(line, "%d, %49[^,], %49[^\n]", &empID, &lastName, &firstName);
 
         if(empID == targetID){
+
+            found = 1;
 
             printf("ID:\tName:\n");
             printf("%d\t%s, %s\n", empID, lastName, firstName);
@@ -275,12 +294,26 @@ void updateEmployee(){
     remove(empFile);
     rename(tempFile, empFile);
 
+    if(found == 0){
+
+        printf("\nEmployee not found!\n\n");
+        printf("Press any key to continue...\n");
+        _getch();
+        return;
+
+    }
+
+    printf("Employee %d has been updated!\n", empID);
+    printf("Press any key to continue...\n");
+    _getch();
+
 }
 
 void deleteEmployee(){
 
     int empID;
     int targetID;
+    int found = 0;
     char lastName[50];
     char firstName[50];
     char line[50];
@@ -299,6 +332,10 @@ void deleteEmployee(){
 
             fputs(line, employeeTemp);
 
+        } else {
+
+            found = 1;
+
         }
 
     }
@@ -309,7 +346,19 @@ void deleteEmployee(){
     remove(empFile);
     rename(tempFile, empFile);
 
-    printf("Employee %d deleted!\n", empID);
+    if(found == 0){
+
+        printf("\nEmployee not found!\n\n");
+        printf("Press any key to continue...\n");
+        _getch();
+        return;
+
+    }
+
+    printf("\nEmployee %d deleted!\n", empID);
+
+    printf("Press any key to continue...\n");
+    _getch();
 
 }
 
@@ -390,6 +439,8 @@ void viewSchedule(){
     if(!schedRead){
 
         printf("No Employee Schedules Found!");
+        printf("Press any key to continue...\n");
+        _getch();
         return;
         
     }
@@ -403,6 +454,9 @@ void viewSchedule(){
     }
 
     fclose(schedRead);
+
+    printf("Press any key to continue...\n");
+    _getch();
 
 }
 
@@ -452,6 +506,8 @@ void viewEmpSched(){
     }
 
     fclose(schedRead);
+    printf("Press any key to continue...\n");
+    _getch();
     
 
 }
@@ -554,5 +610,121 @@ void deleteSched(){
 
     remove(schedFile);
     rename(tempFile, schedFile);
+
+}
+
+void empAvailChecker(){
+
+    int empID;
+    int targetID;
+    int start, end;
+    int targetStart, targetEnd;
+    int dayFound = 0;
+    char uTargetStart[15], uTargetEnd[15];
+    char targetTime[30];
+    char targetDay[15];
+    char name[50];
+    char day[15];
+    char time[30];
+    char line[50];
+    
+
+    printf("========== EMPLOYEE AVAILABILITY CHECKER ==========");
+    printf("\n\n");
+
+    printf("Enter Employee ID: ");
+    scanf("%d", &targetID);
+
+    FILE *employeeRead = fopen(empFile, "r");
+
+    while(fgets(line, sizeof(line), employeeRead) != NULL){
+
+        sscanf(line, "%d, %49[^\n]", &empID, &name);
+
+        if(targetID == empID){
+
+            printf("\nEmployee: %s\n\n", name);
+            break;
+
+        }
+
+    }
+
+    fclose(employeeRead);
+
+    printf("Enter Day: ");
+    scanf("%s", targetDay);
+
+    printf("Enter Start Time: ");
+    scanf("%s", uTargetStart);
+
+    printf("Enter End Time: ");
+    scanf("%s", uTargetEnd);
+
+    sprintf(targetTime, "%s - %s", uTargetStart, uTargetEnd);
+
+    convertTimeFormat(targetTime, &targetStart, &targetEnd);
+
+    FILE *schedRead = fopen(schedFile, "r");
+
+    while(fgets(line, sizeof(line), schedRead) != NULL){
+
+        sscanf(line, "%d, %*d, %14[^,], %29[^\n]", &empID, &day, &time);
+
+        if(empID == targetID){
+
+            if(strcmp(day, targetDay) == 0){
+
+                dayFound = 1;
+
+                convertTimeFormat(time, &start, &end);
+
+                if(targetStart >= start && targetEnd <= end){
+
+                    printf("\nEmployee is Available!\n\n");
+
+                } else {
+
+                    printf("\nEmployee is not available!\n\n");
+
+                }
+
+            }
+
+        }
+
+    }
+
+    if(dayFound == 0){
+
+        printf("\nEmployee is not available on this day!\n\n");
+
+    }
+
+    fclose(schedRead);
+
+    printf("Press any key to continue...\n");
+    _getch();
+
+}
+
+int convertTimeFormat(char time[], int *start, int *end){
+
+    int startHour, startMin;
+    int endHour, endMin;
+
+    if(sscanf(time, "%d:%d - %d:%d", &startHour, &startMin, &endHour, &endMin) != 4){
+        return 0;
+    }
+
+    if (startHour < 0 || startHour > 23 || endHour < 0 || endHour > 23 ||
+        startMin < 0 || startMin > 59 || endMin < 0 || endMin > 59) {
+        return 0;
+    }
+
+    *start = startHour * 60 + startMin;
+    *end = endHour * 60 + endMin;
+
+    return 1;
 
 }
