@@ -3,6 +3,7 @@
     
     1. Employee ID Sorter
     2. Duplicate Last Name Detector
+    3. Employee Data Encryption
 */
 
 #include <stdio.h>
@@ -26,6 +27,7 @@ void deleteSched();
 
 //11 - 14
 void empAvailChecker();
+void schedConflictDetector();
 
 //Extra
 int convertTimeFormat();
@@ -113,6 +115,9 @@ int main(){
                 break;
             case 11:
                 empAvailChecker();
+                break;
+            case 12:
+                schedConflictDetector();
                 break;
             case 17:
                 printf("Closing the system...");
@@ -367,6 +372,7 @@ void assignSchedule(){
     int empID;
     int targetID;
     int schedID = 1000;
+    int empFound = 0;
     char name[50];
     char day[15];
     char start[15];
@@ -384,6 +390,8 @@ void assignSchedule(){
 
         if(targetID == empID){
 
+            empFound = 1;
+
             printf("\nEmployee: %s\n\n", name);
             break;
 
@@ -392,6 +400,15 @@ void assignSchedule(){
     }
 
     fclose(employeeRead);
+
+    if(empFound == 0){
+
+        printf("\nEmployee Not Found!\n\n");
+        printf("Press any key to continue...\n");
+         _getch();
+        return;
+
+    }
 
     printf("Enter Day: ");
     scanf("%s", day);
@@ -464,6 +481,7 @@ void viewEmpSched(){
 
     int empID;
     int targetID;
+    int empFound = 0;
     char name[50];
     char day[15];
     char time[30];
@@ -480,6 +498,8 @@ void viewEmpSched(){
 
         if(targetID == empID){
 
+            empFound = 1;
+
             printf("\nEmployee: %s\n\n", name);
             break;
 
@@ -488,6 +508,15 @@ void viewEmpSched(){
     }
 
     fclose(employeeRead);
+
+    if(empFound == 0){
+
+        printf("\nEmployee Not Found!\n\n");
+        printf("Press any key to continue...\n");
+         _getch();
+        return;
+
+    }
 
     printf("DAY          WORKING HOURS\n");
 
@@ -619,6 +648,7 @@ void empAvailChecker(){
     int targetID;
     int start, end;
     int targetStart, targetEnd;
+    int empFound = 0;
     int dayFound = 0;
     char uTargetStart[15], uTargetEnd[15];
     char targetTime[30];
@@ -643,6 +673,8 @@ void empAvailChecker(){
 
         if(targetID == empID){
 
+            empFound = 1;
+
             printf("\nEmployee: %s\n\n", name);
             break;
 
@@ -651,6 +683,15 @@ void empAvailChecker(){
     }
 
     fclose(employeeRead);
+
+    if(empFound == 0){
+
+        printf("\nEmployee Not Found!\n\n");
+        printf("Press any key to continue...\n");
+         _getch();
+        return;
+
+    }
 
     printf("Enter Day: ");
     scanf("%s", targetDay);
@@ -698,6 +739,119 @@ void empAvailChecker(){
     if(dayFound == 0){
 
         printf("\nEmployee is not available on this day!\n\n");
+
+    }
+
+    fclose(schedRead);
+
+    printf("Press any key to continue...\n");
+    _getch();
+
+}
+
+void schedConflictDetector(){
+
+    int empID;
+    int targetID;
+    int start, end;
+    int targetStart, targetEnd;
+    int empFound = 0;
+    int dayFound = 0;
+    char uTargetStart[15], uTargetEnd[15];
+    char targetTime[30];
+    char targetDay[15];
+    char name[50];
+    char day[15];
+    char time[30];
+    char line[50];
+    
+
+    printf("========== SCHEDULE CONFLICT DETECTOR ==========");
+    printf("\n\n");
+
+    printf("Enter Employee ID: ");
+    scanf("%d", &targetID);
+
+    FILE *employeeRead = fopen(empFile, "r");
+
+    while(fgets(line, sizeof(line), employeeRead) != NULL){
+
+        sscanf(line, "%d, %49[^\n]", &empID, &name);
+
+        if(targetID == empID){
+
+            empFound = 1;
+
+            printf("\nEmployee: %s\n\n", name);
+            break;
+
+        }
+
+    }
+
+    fclose(employeeRead);
+
+    if(empFound == 0){
+
+        printf("\nEmployee Not Found!\n\n");
+        printf("Press any key to continue...\n");
+         _getch();
+        return;
+
+    }
+
+    printf("Enter Day: ");
+    scanf("%s", targetDay);
+
+    printf("Enter Start Time: ");
+    scanf("%s", uTargetStart);
+
+    printf("Enter End Time: ");
+    scanf("%s", uTargetEnd);
+
+    sprintf(targetTime, "%s - %s", uTargetStart, uTargetEnd);
+
+    convertTimeFormat(targetTime, &targetStart, &targetEnd);
+
+    FILE *schedRead = fopen(schedFile, "r");
+
+    while(fgets(line, sizeof(line), schedRead) != NULL){
+
+        sscanf(line, "%d, %*d, %14[^,], %29[^\n]", &empID, &day, &time);
+
+        if(empID == targetID){
+
+            if(strcmp(day, targetDay) == 0){
+
+                dayFound = 1;
+
+                convertTimeFormat(time, &start, &end);
+
+                if(targetStart < end && targetEnd > start){
+
+                    printf("\nSchedule Conflict Found!\n\n");
+
+                } else {
+
+                    printf("\nNo Schedule Conflicts Found!\n\n");
+
+                }
+
+            } else {
+
+                printf("\nEmployee has no schedule on this day\n\n");
+                fclose(schedRead);
+                return;
+
+            }
+
+        }
+
+    }
+
+    if(dayFound == 0){
+
+        printf("\nEmployee has No Schedule on this day\n\n");
 
     }
 
