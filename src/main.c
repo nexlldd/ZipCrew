@@ -3,7 +3,9 @@
     
     1. Employee ID Sorter
     2. Duplicate Last Name Detector
-    3. Employee Data Encryption
+    3. Employee Data Encryption (IMPORTANT)
+    4. Workload adder (for simulation)
+    5. Schedule duplicate detector
 */
 
 #include <stdio.h>
@@ -32,9 +34,14 @@ void schedConflictDetector();
 void monthlyWorkTracker();
 void shiftCoverChecker();
 
+//15 - 16
+void viewSchedReport();
+void viewWorkSummary();
+
 //Extra
 int convertTimeFormat(char time[], int *start, int *end);
 void toLowerCase(char *text);
+void toUpperCase(char *text);
 
 char empFile[] = "../res/employees.txt";
 char tempFile[] = "../res/temp.txt";
@@ -134,11 +141,19 @@ int main(){
             case 14:
                 shiftCoverChecker();
                 break;
+            case 15:
+                viewSchedReport();
+                break;
+            case 16:
+                viewWorkSummary();
+                break;
             case 17:
                 printf("Closing the system...\n");
                 break;
             default:
-                printf("Invalid Choice! Try again!");      
+                printf("Invalid Choice! Try again!");
+                printf("Press any key to continue...\n");
+                _getch();
 
         }
 
@@ -228,12 +243,15 @@ void searchEmployee(){
     printf("Enter Employee Last Name: ");
     scanf("%s", targetLastName);
 
+    toUpperCase(targetLastName);
+
     FILE *employeeRead = fopen(empFile, "r");
 
     while(fgets(line, sizeof(line), employeeRead) != NULL){
 
         sscanf(line, "%d, %49[^,], %49[^\n]", &empID, &lastName, &firstName);
 
+        toUpperCase(lastName);
         if(strcmp(lastName, targetLastName) == 0){
 
             printf("ID:\tName:\n");
@@ -713,6 +731,8 @@ void empAvailChecker(){
     printf("Enter Day: ");
     scanf("%s", targetDay);
 
+    toLowerCase(targetDay);
+
     printf("Enter Start Time: ");
     scanf("%s", uTargetStart);
 
@@ -731,6 +751,7 @@ void empAvailChecker(){
 
         if(empID == targetID){
 
+            toLowerCase(day);
             if(strcmp(day, targetDay) == 0){
 
                 dayFound = 1;
@@ -820,6 +841,8 @@ void schedConflictDetector(){
     printf("Enter Day: ");
     scanf("%s", targetDay);
 
+    toLowerCase(targetDay);
+
     printf("Enter Start Time: ");
     scanf("%s", uTargetStart);
 
@@ -838,6 +861,7 @@ void schedConflictDetector(){
 
         if(empID == targetID){
 
+            toLowerCase(day);
             if(strcmp(day, targetDay) == 0){
 
                 dayFound = 1;
@@ -1086,6 +1110,201 @@ void shiftCoverChecker(){
 
 }
 
+void viewSchedReport(){
+
+    int empID;
+    int empIDs[100];
+    int empCount = 0;
+    int monthChoice;
+    int yearChoice;
+    int year, month, day;
+    int start, end;
+    int totalWorkdays = 0;
+    int totalWorkhours = 0;
+    char date[15];
+    char time[15];
+    char line[50];
+    char line2[50];
+
+    printf("\n========== SCHEDULE REPORTS =================");
+    printf("\n\n");
+
+    printf("Enter Month (e.g. 12): ");
+    scanf("%d", &monthChoice);
+
+    printf("Enter Year (e.g. 2026): ");
+    scanf("%d", &yearChoice);
+
+    FILE *workloadRead = fopen(workloadFile, "r");
+
+    while(fgets(line, sizeof(line), workloadRead) != NULL){
+
+        sscanf(line, "%d, %*d, %[^,], %[^\n]", &empID, date, time);
+
+        sscanf(date, "%d-%d-%d", &year, &month, &day);
+
+        if(year == yearChoice && month == monthChoice){
+
+            int found = 0;
+
+            for(int i = 0; i < empCount; i++){
+
+                if(empIDs[i] == empID){
+
+                    found = 1;
+                    break;
+
+                }
+
+            }
+
+            if (found == 0){
+
+                empIDs[empCount] = empID;
+                empCount++;
+
+            }
+
+            totalWorkdays++;
+
+            convertTimeFormat(time, &start, &end);
+
+            totalWorkhours += (end - start) / 60;
+
+        }
+
+    }
+
+    fclose(workloadRead);
+
+    printf("===============================================================\n");
+    printf("                    MONTHLY SCHEDULE REPORT\n");
+    printf("===============================================================\n");
+    printf("Date: %d/%d", monthChoice, yearChoice);
+    printf("\n\n");
+    printf("SCHEDULE STATISTICS\n");
+    printf("---------------------------------------------------------------\n");
+    printf("Total Employees Scheduled: %d\n", empCount);
+    printf("Total Employee Workdays: %d\n", totalWorkdays);
+    printf("Total Employee Work Hours: %d\n", totalWorkhours);
+    printf("---------------------------------------------------------------\n");
+    printf("Press any key to continue...\n");
+    _getch();
+
+}
+
+void viewWorkSummary(){
+
+    int empID;
+    int targetID;
+    int empFound = 0;
+    int monthChoice;
+    int yearChoice;
+    int year, month, day;
+    int start, end;
+    int totalWorkdays = 0;
+    int totalHourworks = 0;
+    char name[50];
+    char date[15];
+    char time[15];
+    char workloadStatus[15];
+    char line[50];
+
+    printf("===============================================================\n");
+    printf("                  EMPLOYEE WORK SUMMARY\n");
+    printf("===============================================================");
+    printf("\n\n");
+
+    printf("Enter Month (e.g. 12): ");
+    scanf("%d", &monthChoice);
+
+    printf("Enter Year (e.g. 2026): ");
+    scanf("%d", &yearChoice);
+
+    printf("Enter Employee ID: ");
+    scanf("%d", &targetID);
+
+    FILE *employeeRead = fopen(empFile, "r");
+
+    while(fgets(line, sizeof(line), employeeRead) != NULL){
+
+        sscanf(line, "%d, %49[^\n]", &empID, &name);
+
+        if(targetID == empID){
+
+            empFound = 1;
+
+            printf("\nEmployee: %s\n\n", name);
+            break;
+
+        }
+
+    }
+
+    fclose(employeeRead);
+
+    if(empFound == 0){
+
+        printf("\nEmployee Not Found!\n\n");
+        printf("Press any key to continue...\n");
+         _getch();
+        return;
+
+    }
+
+    printf("MONTHLY WORK SUMMARY\n\n");
+
+    FILE *workloadRead = fopen(workloadFile, "r");
+
+    while(fgets(line, sizeof(line), workloadRead) != NULL){
+
+        sscanf(line, "%d, %*d, %14[^,], %14[^\n]", &empID, date, time);
+
+        sscanf(date, "%d-%d-%d", &year, &month, &day);
+
+        if(month == monthChoice && year == yearChoice){
+
+            if(targetID == empID){
+
+                totalWorkdays++;
+
+                convertTimeFormat(time, &start, &end);
+
+                totalHourworks += (end - start) / 60;
+
+            }
+
+        }
+
+    }
+
+    printf("Total Shifts Worked: %d\n", totalWorkdays);
+    printf("Total Hours Worked: %d\n", totalHourworks);
+    printf("\n--------------------------------------------------------\n");
+
+    if(totalHourworks < 120){
+
+        strcpy(workloadStatus, "LOW");
+
+    } else if(totalHourworks >= 120 && totalHourworks <= 176){
+
+        strcpy(workloadStatus, "NORMAL");
+
+    } else {
+
+        strcpy(workloadStatus, "HIGH");
+
+    }
+
+    printf("WORKLOAD STATUS: %s\n\n", workloadStatus);
+
+    fclose(workloadRead);
+
+    printf("Press any key to continue...\n");
+    _getch();
+
+}
+
 int convertTimeFormat(char time[], int *start, int *end){
 
     int startHour, startMin;
@@ -1112,6 +1331,16 @@ void toLowerCase(char *text){
     for(int i = 0; text[i] != '\0'; i++){
 
         text[i] = tolower((unsigned char) text[i]);
+
+    }
+
+}
+
+void toUpperCase(char *text){
+
+    for(int i = 0; text[i] != '\0'; i++){
+
+        text[i] = toupper((unsigned char) text[i]);
 
     }
 
