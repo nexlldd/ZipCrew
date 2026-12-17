@@ -6,6 +6,10 @@
     3. Employee Data Encryption (IMPORTANT)
     4. Workload adder (for simulation)
     5. Schedule duplicate detector
+
+    IMPORTANT EXTRA FEATURES:
+    Schedule Conflict Detector in setup
+    Workload adder
 */
 
 #include <stdio.h>
@@ -168,7 +172,9 @@ void addEmployee(){
     int c;
     int empID = 0;
     char name[50];
-    char line[50];
+    char pos[30];
+    char empType[15];
+    char line[100];
 
     while((c = getchar()) != '\n' && c != EOF);
 
@@ -193,7 +199,21 @@ void addEmployee(){
 
     }
 
-    fprintf(employee, "%d, %s\n", empID, name);
+    printf("Enter position (e.g. Cashier): ");
+    if(fgets(pos, sizeof(pos), stdin) != NULL){
+
+        pos[strcspn(pos, "\n")] = '\0';
+
+    }
+
+    printf("Enter Employment Type (e.g.Full-time): ");
+    if(fgets(empType, sizeof(empType), stdin) != NULL){
+
+        empType[strcspn(empType, "\n")] = '\0';
+
+    }
+
+    fprintf(employee, "%d, %s, %s, %s\n", empID, name, pos, empType);
 
     fclose(employee);
 
@@ -202,11 +222,14 @@ void addEmployee(){
 void viewEmployee(){
 
     int empID;
-    char name[50];
-    char line[50];
+    char firstName[25];
+    char lastName[25];
+    char pos[30];
+    char empType[15];
+    char line[100];
     char temp[10];
 
-    printf("ID:\tName:\n");
+    printf("%-5s %-22s %-17s %-15s\n", "ID", "Name", "Position", "Employment Type");
 
     FILE *employeeRead = fopen(empFile, "r");
 
@@ -219,8 +242,8 @@ void viewEmployee(){
 
     while(fgets(line, sizeof(line), employeeRead) != NULL){
 
-        sscanf(line, "%d, %49[^\n]", &empID, &name);
-        printf("%d\t%s\n", empID, name);
+        sscanf(line, "%d, %24[^,], %24[^,], %29[^,], %14[^\n]", &empID, lastName, firstName, pos, empType);
+        printf("%-5d %-8s, %-18s %-17s %-15s\n", empID, lastName, firstName, pos, empType);
 
     }
 
@@ -236,9 +259,11 @@ void searchEmployee(){
 
     int empID;
     char targetLastName[50];
-    char firstName[50];
-    char lastName[50];
-    char line[50];
+    char firstName[25];
+    char lastName[25];
+    char pos[30];
+    char empType[15];
+    char line[100];
 
     printf("Enter Employee Last Name: ");
     scanf("%s", targetLastName);
@@ -249,13 +274,13 @@ void searchEmployee(){
 
     while(fgets(line, sizeof(line), employeeRead) != NULL){
 
-        sscanf(line, "%d, %49[^,], %49[^\n]", &empID, &lastName, &firstName);
+        sscanf(line, "%d, %49[^,], %49[^,], %29[^,], %14[^\n]", &empID, lastName, firstName, pos, empType);
 
         toUpperCase(lastName);
         if(strcmp(lastName, targetLastName) == 0){
 
-            printf("ID:\tName:\n");
-            printf("%d\t%s, %s\n\n", empID, lastName, firstName);
+            printf("ID:\tName:\t\t\tPosition:\tEmployment Type:\n");
+            printf("%d\t%s, %s\t\t%s\t\t%s\n\n", empID, lastName, firstName, pos, empType);
 
             printf("Press any key to continue...\n");
             _getch();
@@ -279,9 +304,11 @@ void updateEmployee(){
     int targetID;
     int choice;
     int found = 0;
-    char firstName[50];
-    char lastName[50];
-    char line[50];
+    char firstName[25];
+    char lastName[25];
+    char pos[30];
+    char empType[15];
+    char line[100];
 
     printf("Enter Employee ID: ");
     scanf("%d", &targetID);
@@ -291,15 +318,17 @@ void updateEmployee(){
 
     while(fgets(line, sizeof(line), employeeRead) != NULL){
 
-        sscanf(line, "%d, %49[^,], %49[^\n]", &empID, &lastName, &firstName);
+        sscanf(line, "%d, %24[^,], %24[^,], %29[^,], %14[^\n]", &empID, lastName, firstName, pos, empType);
 
         if(empID == targetID){
 
             found = 1;
 
-            printf("ID:\tName:\n");
-            printf("%d\t%s, %s\n", empID, lastName, firstName);
+            printf("ID:\tName:\t\t\tPosition:\tEmployment Type:\n");
+            printf("%d\t%s, %s\t%s\t\t%s\n", empID, lastName, firstName, pos, empType);
             printf("\n[1] Name\n");
+            printf("[2] Position\n");
+            printf("[3] Employment Type\n");
             printf("Choose information to update: ");
             scanf("%d", &choice);
 
@@ -316,9 +345,35 @@ void updateEmployee(){
                     strcpy(lastName, newLastName);
                     break;
 
+                case 2:
+                    char newPos[30];
+                    int c;
+
+                    while((c = getchar()) != '\n' && c != EOF);
+
+                    printf("Enter New Position (e.g. Cashier): ");
+                    if(fgets(newPos, sizeof(newPos), stdin) != NULL){
+                        newPos[strcspn(newPos, "\n")] = '\0';
+                    }
+                    strcpy(pos, newPos);
+                    break;
+
+                case 3:
+                    char newEmpType[15];
+                    int ch;
+
+                    while((ch = getchar()) != '\n' && ch != EOF);
+
+                    printf("Enter New Employment Type (e.g. Full-time): ");
+                    if(fgets(newEmpType, sizeof(newEmpType), stdin) != NULL){
+                        newEmpType[strcspn(newEmpType, "\n")] = '\0';
+                    }
+                    strcpy(empType, newEmpType);
+                    break;
+
             }
 
-            fprintf(employeeTemp, "%d, %s, %s\n", empID, lastName, firstName);
+            fprintf(employeeTemp, "%d, %s, %s, %s, %s\n", empID, lastName, firstName, pos, empType);
 
         } else {
 
@@ -356,6 +411,8 @@ void deleteEmployee(){
     int found = 0;
     char lastName[50];
     char firstName[50];
+    char pos[30];
+    char empType[15];
     char line[50];
 
     printf("Enter Employee ID to delete: ");
@@ -366,7 +423,7 @@ void deleteEmployee(){
 
     while(fgets(line, sizeof(line), employeeRead) != NULL){
 
-        sscanf(line, "%d, %49[^,], %49[^\n]", &empID, &lastName, &firstName);
+        sscanf(line, "%d, %49[^,], %49[^,], %29[^,], %14[^\n]", &empID, lastName, firstName, pos, empType);
 
         if(empID != targetID){
 
@@ -408,7 +465,10 @@ void assignSchedule(){
     int targetID;
     int schedID = 1000;
     int empFound = 0;
-    char name[50];
+    char firstName[25];
+    char lastName[25];
+    char pos[30];
+    char empType[15];
     char day[15];
     char start[15];
     char end[15];
@@ -421,13 +481,13 @@ void assignSchedule(){
 
     while(fgets(line, sizeof(line), employeeRead) != NULL){
 
-        sscanf(line, "%d, %49[^\n]", &empID, &name);
+        sscanf(line, "%d, %24[^,], %24[^,], %29[^,], %14[^\n]", &empID, lastName, firstName, pos, empType);
 
         if(targetID == empID){
 
             empFound = 1;
 
-            printf("\nEmployee: %s\n\n", name);
+            printf("\nEmployee: %s, %s\n\n", lastName, firstName);
             break;
 
         }
@@ -517,10 +577,13 @@ void viewEmpSched(){
     int empID;
     int targetID;
     int empFound = 0;
-    char name[50];
     char day[15];
     char time[30];
     char line[50];
+    char firstName[25];
+    char lastName[25];
+    char pos[30];
+    char empType[15];
 
     printf("Enter Employee ID: ");
     scanf("%d", &targetID);
@@ -529,13 +592,13 @@ void viewEmpSched(){
 
     while(fgets(line, sizeof(line), employeeRead) != NULL){
 
-        sscanf(line, "%d, %49[^\n]", &empID, &name);
+        sscanf(line, "%d, %24[^,], %24[^,], %29[^,], %14[^\n]", &empID, lastName, firstName, pos, empType);
 
         if(targetID == empID){
 
             empFound = 1;
 
-            printf("\nEmployee: %s\n\n", name);
+            printf("\nEmployee: %s, %s\n\n", lastName, firstName);
             break;
 
         }
@@ -688,7 +751,10 @@ void empAvailChecker(){
     char uTargetStart[15], uTargetEnd[15];
     char targetTime[30];
     char targetDay[15];
-    char name[50];
+    char firstName[25];
+    char lastName[25];
+    char pos[30];
+    char empType[15];
     char day[15];
     char time[30];
     char line[50];
@@ -704,13 +770,13 @@ void empAvailChecker(){
 
     while(fgets(line, sizeof(line), employeeRead) != NULL){
 
-        sscanf(line, "%d, %49[^\n]", &empID, &name);
+        sscanf(line, "%d, %24[^,], %24[^,], %29[^,], %14[^\n]", &empID, lastName, firstName, pos, empType);
 
         if(targetID == empID){
 
             empFound = 1;
 
-            printf("\nEmployee: %s\n\n", name);
+            printf("\nEmployee: %s, %s\n\n", lastName, firstName);
             break;
 
         }
@@ -798,7 +864,10 @@ void schedConflictDetector(){
     char uTargetStart[15], uTargetEnd[15];
     char targetTime[30];
     char targetDay[15];
-    char name[50];
+    char firstName[25];
+    char lastName[25];
+    char pos[30];
+    char empType[15];
     char day[15];
     char time[30];
     char line[50];
@@ -814,13 +883,13 @@ void schedConflictDetector(){
 
     while(fgets(line, sizeof(line), employeeRead) != NULL){
 
-        sscanf(line, "%d, %49[^\n]", &empID, &name);
+        sscanf(line, "%d, %24[^,], %24[^,], %29[^,], %14[^\n]", &empID, lastName, firstName, pos, empType);
 
         if(targetID == empID){
 
             empFound = 1;
 
-            printf("\nEmployee: %s\n\n", name);
+            printf("\nEmployee: %s, %s\n\n", lastName, firstName);
             break;
 
         }
@@ -916,7 +985,10 @@ void monthlyWorkTracker(){
     int monthChoice;
     char date[15];
     char time[30];
-    char name[50];
+    char firstName[25];
+    char lastName[25];
+    char pos[30];
+    char empType[15];
     char line[50];
 
     printf("========== MONTHLY WORKLOAD TRACKER ==========");
@@ -929,13 +1001,13 @@ void monthlyWorkTracker(){
 
     while(fgets(line, sizeof(line), employeeRead) != NULL){
 
-        sscanf(line, "%d, %49[^\n]", &empID, &name);
+        sscanf(line, "%d, %24[^,], %24[^,], %29[^,], %14[^\n]", &empID, lastName, firstName, pos, empType);
 
         if(targetID == empID){
 
             empFound = 1;
 
-            printf("\nEmployee: %s\n\n", name);
+            printf("\nEmployee: %s, %s\n\n", lastName, firstName);
             break;
 
         }
@@ -982,7 +1054,7 @@ void monthlyWorkTracker(){
 
     fclose(workloadRead);
 
-    printf("%-15d %-20s %-12d\n", empID, name, totalMin / 60);
+    printf("%-15d %s,%-10s %-12d\n", empID, lastName, firstName, totalMin / 60);
 
     printf("Press any key to continue...\n");
     _getch();
@@ -1204,7 +1276,10 @@ void viewWorkSummary(){
     int start, end;
     int totalWorkdays = 0;
     int totalHourworks = 0;
-    char name[50];
+    char firstName[25];
+    char lastName[25];
+    char pos[30];
+    char empType[15];
     char date[15];
     char time[15];
     char workloadStatus[15];
@@ -1228,13 +1303,13 @@ void viewWorkSummary(){
 
     while(fgets(line, sizeof(line), employeeRead) != NULL){
 
-        sscanf(line, "%d, %49[^\n]", &empID, &name);
+        sscanf(line, "%d, %24[^,], %24[^,], %29[^,], %14[^\n]", &empID, lastName, firstName, pos, empType);
 
         if(targetID == empID){
 
             empFound = 1;
 
-            printf("\nEmployee: %s\n\n", name);
+            printf("\nEmployee: %s, %s\n\n", lastName, firstName);
             break;
 
         }

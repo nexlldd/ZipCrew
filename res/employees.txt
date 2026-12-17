@@ -1,5 +1,6 @@
-1, Doe, John
-2, David, Jane
-3, Durant, Kevin
-4, Harris, Joe
-5, Johnson, Joe
+1, Doe, John, Manager, Full-time
+2, David, Jane, Cook, Full-time
+3, Durant, Kevin, Cashier, Part-time
+4, Harris, Joe, Cook, Full-time
+5, Johnson, Joe, Cook, Full-time
+6, Harrison, George, Cashier, Part-time
